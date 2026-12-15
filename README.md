@@ -4,6 +4,8 @@
 > models → explainability → medical imaging (CNN + U-Net) → RAG over PubMed → LLM assistant →
 > real-time monitoring → MLOps. Built as a portfolio project for a **Master in Data Science**.
 
+**🚀 Live demo:** <https://medpredict-ai-early-detection.streamlit.app> (the app may take a moment to wake up after a period of inactivity)
+
 ⚠️ **Research & education software — not a medical device.** All bundled data is synthetic.
 Predictions must never be used for diagnosis or treatment decisions.
 
