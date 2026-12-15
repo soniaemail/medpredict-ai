@@ -1,0 +1,17 @@
+# Azure: AKS + Azure Database for PostgreSQL Flexible Server + Azure Cache for Redis
+#        + Azure Files (RWX) + Key Vault (via External Secrets / Workload Identity) + ACR/GHCR
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../base]
+images:
+  - { name: ghcr.io/medpredict/medpredict-api, newTag: latest }
+  - { name: ghcr.io/medpredict/medpredict-dashboard, newTag: latest }
+patches:
+  - target: { kind: PersistentVolumeClaim, name: medpredict-artifacts }
+    patch: |-
+      - { op: replace, path: /spec/storageClassName, value: azurefile-csi-premium }
+  - target: { kind: ServiceAccount, name: medpredict }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value: { azure.workload.identity/client-id: "<MANAGED_IDENTITY_CLIENT_ID>" }

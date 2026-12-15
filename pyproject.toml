@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medpredict-ai"
+version = "1.0.0"
+description = "MedPredict AI — Early Disease Detection Platform: predictive analytics, medical imaging, XAI and RAG for clinical decision support."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "MedPredict AI" }]
+dependencies = []  # pinned in requirements/*.txt (layered images)
+
+[tool.setuptools.packages.find]
+include = ["medpredict*", "backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "slow: long-running training tests",
+  "torch: requires PyTorch",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101", "S311", "B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+
+[tool.coverage.run]
+source = ["medpredict", "backend"]
+omit = ["*/tests/*"]

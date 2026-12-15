@@ -1,0 +1,9 @@
+-r ml.txt
+# Deep learning for medical imaging (CPU wheels by default; use the CUDA index in GPU images)
+# pip install -r requirements/dl.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.5
+torchvision>=0.20
+pydicom>=3.0
+pillow>=11.0
+# Optional dense retrieval for the PubMed RAG (falls back to BM25 + TF-IDF when absent)
+sentence-transformers>=3.3

@@ -1,0 +1,97 @@
+# MedPredict AI — full local stack
+#   cp .env.example .env   (then set secrets)
+#   docker compose up -d --build
+# API http://localhost:8000/docs · Dashboard http://localhost:8501 · MLflow http://localhost:5000
+name: medpredict
+
+x-app-env: &app-env
+  MEDPREDICT_ENV: ${MEDPREDICT_ENV:-development}
+  MEDPREDICT_DATABASE_URL: postgresql+psycopg://medpredict:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/medpredict
+  MEDPREDICT_REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD}@redis:6379/0
+  MEDPREDICT_MLFLOW_TRACKING_URI: http://mlflow:5000
+  MEDPREDICT_JWT_SECRET: ${MEDPREDICT_JWT_SECRET:?set MEDPREDICT_JWT_SECRET}
+  MEDPREDICT_ENCRYPTION_KEYS: ${MEDPREDICT_ENCRYPTION_KEYS:?set MEDPREDICT_ENCRYPTION_KEYS}
+  MEDPREDICT_BOOTSTRAP_ADMIN_EMAIL: ${MEDPREDICT_BOOTSTRAP_ADMIN_EMAIL:-admin@medpredict.local}
+  MEDPREDICT_BOOTSTRAP_ADMIN_PASSWORD: ${MEDPREDICT_BOOTSTRAP_ADMIN_PASSWORD:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  MEDPREDICT_NCBI_API_KEY: ${MEDPREDICT_NCBI_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: medpredict
+      POSTGRES_USER: medpredict
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medpredict -d medpredict"]
+      interval: 5s
+      retries: 10
+    networks: [backend]
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      retries: 10
+    networks: [backend]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.18.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db --serve-artifacts --artifacts-destination /mlflow/artifacts
+    volumes: [mlflowdata:/mlflow]
+    ports: ["127.0.0.1:5000:5000"]
+    networks: [backend]
+
+  trainer:  # one-shot job: trains & registers all models into the shared volume
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    command: ["python", "scripts/train_all.py", "--cv", "3", "--imaging"]
+    environment: *app-env
+    volumes: [artifacts:/data]
+    depends_on:
+      mlflow: { condition: service_started }
+    profiles: ["train"]
+    networks: [backend]
+
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    environment: *app-env
+    volumes: [artifacts:/data]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [backend, frontend]
+
+  dashboard:
+    build: { context: ., dockerfile: infra/docker/dashboard.Dockerfile }
+    environment: *app-env
+    volumes: [artifacts:/data]
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [frontend, backend]
+
+volumes:
+  pgdata:
+  redisdata:
+  mlflowdata:
+  artifacts:
+
+networks:
+  backend:
+    internal: false
+  frontend:

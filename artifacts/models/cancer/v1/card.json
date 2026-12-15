@@ -1,0 +1,183 @@
+{
+  "disease": "cancer",
+  "label": "Cancer (any site)",
+  "algorithm": "logistic_regression",
+  "features": [
+    "age",
+    "sex",
+    "bmi",
+    "systolic_bp",
+    "diastolic_bp",
+    "heart_rate",
+    "glucose",
+    "hba1c",
+    "cholesterol",
+    "hdl",
+    "ldl",
+    "triglycerides",
+    "creatinine",
+    "egfr",
+    "crp",
+    "smoking",
+    "physical_activity",
+    "alcohol_units_week",
+    "family_history_diabetes",
+    "family_history_cvd",
+    "family_history_cancer"
+  ],
+  "threshold": 0.08333333333333333,
+  "test_metrics": {
+    "roc_auc": 0.733471425953559,
+    "pr_auc": 0.1389975755151211,
+    "brier": 0.057297505112185815,
+    "sensitivity": 0.6862745098039216,
+    "specificity": 0.6769025367156208,
+    "ppv": 0.1263537906137184,
+    "npv": 0.9694072657743786,
+    "f1": 0.21341463414634146,
+    "threshold": 0.08333333333333333,
+    "prevalence": 0.06375,
+    "roc_auc_ci": [
+      0.6907085585399501,
+      0.7759500204416149
+    ]
+  },
+  "leaderboard": [
+    {
+      "model": "logistic_regression",
+      "label": "Logistic Regression (elastic-net)",
+      "cv_roc_auc": 0.731089773985519,
+      "cv_roc_auc_sd": 0.010020238264981187,
+      "cv_pr_auc": 0.1771253652433388,
+      "cv_brier": 0.20313971374069997,
+      "fit_seconds": 2.160855800000718
+    },
+    {
+      "model": "torch_mlp",
+      "label": "Deep neural network (PyTorch)",
+      "cv_roc_auc": 0.7201097553559347,
+      "cv_roc_auc_sd": 0.006511095065728585,
+      "cv_pr_auc": 0.16368417031816915,
+      "cv_brier": 0.20867435137430826,
+      "fit_seconds": 2.598521100000653
+    },
+    {
+      "model": "random_forest",
+      "label": "Random Forest",
+      "cv_roc_auc": 0.7063384708572883,
+      "cv_roc_auc_sd": 0.00807992623764488,
+      "cv_pr_auc": 0.14535767817976467,
+      "cv_brier": 0.08320561117892977,
+      "fit_seconds": 6.326434300000983
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "cv_roc_auc": 0.6718051297557217,
+      "cv_roc_auc_sd": 0.00913577037587202,
+      "cv_pr_auc": 0.12845891686831165,
+      "cv_brier": 0.08952475835879643,
+      "fit_seconds": 2.053652599999623
+    },
+    {
+      "model": "svm",
+      "label": "SVM (RBF kernel)",
+      "cv_roc_auc": 0.6686877540180407,
+      "cv_roc_auc_sd": 0.014720966644633196,
+      "cv_pr_auc": 0.12751646955376605,
+      "cv_brier": 0.05819203188512348,
+      "fit_seconds": 8.655901900001481
+    },
+    {
+      "model": "lightgbm",
+      "label": "LightGBM",
+      "cv_roc_auc": 0.6676136150196808,
+      "cv_roc_auc_sd": 0.02026012026589314,
+      "cv_pr_auc": 0.11868035856570602,
+      "cv_brier": 0.06680676978101473,
+      "fit_seconds": 2.4821521999983815
+    },
+    {
+      "model": "catboost",
+      "label": "CatBoost",
+      "cv_roc_auc": 0.6511381914844002,
+      "cv_roc_auc_sd": 0.016032858242629896,
+      "cv_pr_auc": 0.11850895203228869,
+      "cv_brier": 0.08305253487458485,
+      "fit_seconds": 3.377602200002002
+    },
+    {
+      "model": "mlp",
+      "label": "Neural network (MLP)",
+      "cv_roc_auc": 0.48074784059415077,
+      "cv_roc_auc_sd": 0.03230814449475198,
+      "cv_pr_auc": 0.061853470906855446,
+      "cv_brier": 0.07318697392019481,
+      "fit_seconds": 0.6387048999968101
+    }
+  ],
+  "subgroups": [
+    {
+      "attribute": "sex",
+      "group": "female",
+      "n": 834,
+      "roc_auc": 0.7672699183403223,
+      "sensitivity": 0.8043478260869565,
+      "specificity": 0.6370558375634517,
+      "prevalence": 0.05515587529976019
+    },
+    {
+      "attribute": "sex",
+      "group": "male",
+      "n": 766,
+      "roc_auc": 0.7137701207243461,
+      "sensitivity": 0.5892857142857143,
+      "specificity": 0.7211267605633803,
+      "prevalence": 0.0731070496083551
+    },
+    {
+      "attribute": "age_band",
+      "group": "40-59",
+      "n": 854,
+      "roc_auc": 0.6955237576348463,
+      "sensitivity": 0.5116279069767442,
+      "specificity": 0.7484586929716399,
+      "prevalence": 0.05035128805620609
+    },
+    {
+      "attribute": "age_band",
+      "group": "60-74",
+      "n": 393,
+      "roc_auc": 0.6008403361344538,
+      "sensitivity": 0.8055555555555556,
+      "specificity": 0.4005602240896359,
+      "prevalence": 0.0916030534351145
+    },
+    {
+      "attribute": "age_band",
+      "group": "75+",
+      "n": 88,
+      "roc_auc": 0.6922196796338672,
+      "sensitivity": 1.0,
+      "specificity": 0.14492753623188406,
+      "prevalence": 0.2159090909090909
+    },
+    {
+      "attribute": "age_band",
+      "group": "<40",
+      "n": 265,
+      "roc_auc": 0.7164750957854407,
+      "sensitivity": 0.0,
+      "specificity": 0.9731800766283525,
+      "prevalence": 0.01509433962264151
+    }
+  ],
+  "data_fingerprint": "83886f348c4f7820",
+  "mlflow_run_id": "c304d96c4bda4e53a6ebaa7fc97dbbf2",
+  "intended_use": "Clinical decision support for early risk stratification of adults (18+). Not a diagnostic device; must be interpreted by a qualified clinician.",
+  "limitations": "Trained on synthetic data unless retrained on an institutional cohort; requires local validation and recalibration before clinical use.",
+  "name": "cancer",
+  "version": 1,
+  "created_at": "2026-12-11T12:07:59.675250+00:00",
+  "sha256": "61db4237fb0068e7b97f19ae896a9befeae7f3132d4099aaa270c2daea0cdaa6"
+}

@@ -1,0 +1,10 @@
+.venv
+.git
+artifacts
+mlruns
+tests
+docs
+**/__pycache__
+*.db
+.env
+.github

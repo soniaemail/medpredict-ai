@@ -1,0 +1,183 @@
+{
+  "disease": "diabetes",
+  "label": "Type 2 diabetes",
+  "algorithm": "logistic_regression",
+  "features": [
+    "age",
+    "sex",
+    "bmi",
+    "systolic_bp",
+    "diastolic_bp",
+    "heart_rate",
+    "glucose",
+    "hba1c",
+    "cholesterol",
+    "hdl",
+    "ldl",
+    "triglycerides",
+    "creatinine",
+    "egfr",
+    "crp",
+    "smoking",
+    "physical_activity",
+    "alcohol_units_week",
+    "family_history_diabetes",
+    "family_history_cvd",
+    "family_history_cancer"
+  ],
+  "threshold": 0.10909090909090909,
+  "test_metrics": {
+    "roc_auc": 0.8296992813307074,
+    "pr_auc": 0.3412222333199055,
+    "brier": 0.06348523600830833,
+    "sensitivity": 0.7557251908396947,
+    "specificity": 0.731790333560245,
+    "ppv": 0.20081135902636918,
+    "npv": 0.971093044263776,
+    "f1": 0.3173076923076923,
+    "threshold": 0.10909090909090909,
+    "prevalence": 0.081875,
+    "roc_auc_ci": [
+      0.7954868651525636,
+      0.8630739962085694
+    ]
+  },
+  "leaderboard": [
+    {
+      "model": "logistic_regression",
+      "label": "Logistic Regression (elastic-net)",
+      "cv_roc_auc": 0.8438224149321935,
+      "cv_roc_auc_sd": 0.007026452913236885,
+      "cv_pr_auc": 0.3579227467733442,
+      "cv_brier": 0.1581058089315107,
+      "fit_seconds": 2.55236060000243
+    },
+    {
+      "model": "random_forest",
+      "label": "Random Forest",
+      "cv_roc_auc": 0.8387423935662022,
+      "cv_roc_auc_sd": 0.008787487428137796,
+      "cv_pr_auc": 0.3163852459706659,
+      "cv_brier": 0.08242141489097318,
+      "fit_seconds": 3.039328899998509
+    },
+    {
+      "model": "torch_mlp",
+      "label": "Deep neural network (PyTorch)",
+      "cv_roc_auc": 0.8337128472783762,
+      "cv_roc_auc_sd": 0.005332636113803919,
+      "cv_pr_auc": 0.3337714087809022,
+      "cv_brier": 0.1855256805817286,
+      "fit_seconds": 8.044512399999803
+    },
+    {
+      "model": "catboost",
+      "label": "CatBoost",
+      "cv_roc_auc": 0.8203182662188082,
+      "cv_roc_auc_sd": 0.013045634452899784,
+      "cv_pr_auc": 0.3126619426861094,
+      "cv_brier": 0.08711344698468863,
+      "fit_seconds": 3.901300800000172
+    },
+    {
+      "model": "mlp",
+      "label": "Neural network (MLP)",
+      "cv_roc_auc": 0.819812520916468,
+      "cv_roc_auc_sd": 0.01432492100972775,
+      "cv_pr_auc": 0.32129410577892764,
+      "cv_brier": 0.06509958027634669,
+      "fit_seconds": 0.6262971999967704
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "cv_roc_auc": 0.818337750557601,
+      "cv_roc_auc_sd": 0.004589178388628097,
+      "cv_pr_auc": 0.3127990229769502,
+      "cv_brier": 0.08995574712753296,
+      "fit_seconds": 0.9884540000020934
+    },
+    {
+      "model": "lightgbm",
+      "label": "LightGBM",
+      "cv_roc_auc": 0.817227666568049,
+      "cv_roc_auc_sd": 0.00540014813015783,
+      "cv_pr_auc": 0.3237456616226267,
+      "cv_brier": 0.07295172365586532,
+      "fit_seconds": 1.6843868000032671
+    },
+    {
+      "model": "svm",
+      "label": "SVM (RBF kernel)",
+      "cv_roc_auc": 0.8144854344149799,
+      "cv_roc_auc_sd": 0.005579881390233371,
+      "cv_pr_auc": 0.2947540477162622,
+      "cv_brier": 0.06594766229024941,
+      "fit_seconds": 4.653037399999448
+    }
+  ],
+  "subgroups": [
+    {
+      "attribute": "sex",
+      "group": "female",
+      "n": 807,
+      "roc_auc": 0.8120370370370371,
+      "sensitivity": 0.6805555555555556,
+      "specificity": 0.7482993197278912,
+      "prevalence": 0.08921933085501858
+    },
+    {
+      "attribute": "sex",
+      "group": "male",
+      "n": 793,
+      "roc_auc": 0.8556204682953863,
+      "sensitivity": 0.847457627118644,
+      "specificity": 0.715258855585831,
+      "prevalence": 0.07440100882723834
+    },
+    {
+      "attribute": "age_band",
+      "group": "40-59",
+      "n": 851,
+      "roc_auc": 0.8344354562574903,
+      "sensitivity": 0.8135593220338984,
+      "specificity": 0.7525252525252525,
+      "prevalence": 0.06933019976498238
+    },
+    {
+      "attribute": "age_band",
+      "group": "60-74",
+      "n": 376,
+      "roc_auc": 0.8007178425919937,
+      "sensitivity": 0.7446808510638298,
+      "specificity": 0.6200607902735562,
+      "prevalence": 0.125
+    },
+    {
+      "attribute": "age_band",
+      "group": "75+",
+      "n": 88,
+      "roc_auc": 0.8169230769230769,
+      "sensitivity": 0.8461538461538461,
+      "specificity": 0.52,
+      "prevalence": 0.14772727272727273
+    },
+    {
+      "attribute": "age_band",
+      "group": "<40",
+      "n": 285,
+      "roc_auc": 0.8166971916971917,
+      "sensitivity": 0.4166666666666667,
+      "specificity": 0.8644688644688645,
+      "prevalence": 0.042105263157894736
+    }
+  ],
+  "data_fingerprint": "83886f348c4f7820",
+  "mlflow_run_id": "df435fbcf8894a6f97d34ff415b58a1d",
+  "intended_use": "Clinical decision support for early risk stratification of adults (18+). Not a diagnostic device; must be interpreted by a qualified clinician.",
+  "limitations": "Trained on synthetic data unless retrained on an institutional cohort; requires local validation and recalibration before clinical use.",
+  "name": "diabetes",
+  "version": 1,
+  "created_at": "2026-12-11T12:05:50.012757+00:00",
+  "sha256": "6c24219c35fc57eb3b53aa9fa8fa05d627621bc6135ebe9c38a618f935ef6413"
+}

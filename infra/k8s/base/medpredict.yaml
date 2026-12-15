@@ -1,0 +1,226 @@
+# MedPredict AI — Kubernetes base manifests (kustomize). Cloud specifics live in overlays/.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: medpredict
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: medpredict
+  namespace: medpredict
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medpredict-config
+  namespace: medpredict
+data:
+  MEDPREDICT_ENV: production
+  MEDPREDICT_ARTIFACTS_DIR: /data
+  MEDPREDICT_MLFLOW_TRACKING_URI: http://mlflow.medpredict.svc:5000
+  MEDPREDICT_LLM_MODEL: claude-opus-5-5
+  MEDPREDICT_LLM_EFFORT: medium
+  MEDPREDICT_CORS_ORIGINS: '["https://app.medpredict.example"]'
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+---
+# Secrets are synced from Azure Key Vault / AWS Secrets Manager by External Secrets Operator.
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: medpredict-secrets
+  namespace: medpredict
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: cloud-secret-store }
+  target: { name: medpredict-secrets }
+  data:
+    - { secretKey: MEDPREDICT_DATABASE_URL, remoteRef: { key: medpredict-database-url } }
+    - { secretKey: MEDPREDICT_REDIS_URL, remoteRef: { key: medpredict-redis-url } }
+    - { secretKey: MEDPREDICT_JWT_SECRET, remoteRef: { key: medpredict-jwt-secret } }
+    - { secretKey: MEDPREDICT_ENCRYPTION_KEYS, remoteRef: { key: medpredict-encryption-keys } }
+    - { secretKey: ANTHROPIC_API_KEY, remoteRef: { key: anthropic-api-key } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: medpredict-artifacts
+  namespace: medpredict
+spec:
+  accessModes: [ReadWriteMany]   # model registry shared by API, dashboard and training jobs
+  storageClassName: shared-rwx    # patched per cloud (Azure Files / EFS)
+  resources: { requests: { storage: 20Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: medpredict
+  labels: { app: api }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata:
+      labels: { app: api }
+      annotations: { prometheus.io/scrape: "false" }
+    spec:
+      serviceAccountName: medpredict
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: api } } }
+      containers:
+        - name: api
+          image: ghcr.io/medpredict/medpredict-api:latest
+          ports: [{ containerPort: 8000, name: http }]
+          envFrom:
+            - configMapRef: { name: medpredict-config }
+            - secretRef: { name: medpredict-secrets }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: "2", memory: 3Gi }
+          readinessProbe: { httpGet: { path: /api/v1/health/ready, port: http }, periodSeconds: 10, initialDelaySeconds: 15 }
+          livenessProbe: { httpGet: { path: /api/v1/health/live, port: http }, periodSeconds: 20, initialDelaySeconds: 30 }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: artifacts, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: artifacts, persistentVolumeClaim: { claimName: medpredict-artifacts } }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api, namespace: medpredict }
+spec:
+  selector: { app: api }
+  ports: [{ port: 80, targetPort: http, name: http }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: api, namespace: medpredict }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: api }
+  minReplicas: 3
+  maxReplicas: 12
+  metrics:
+    - { type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 65 } } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: api, namespace: medpredict }
+spec:
+  minAvailable: 2
+  selector: { matchLabels: { app: api } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard
+  namespace: medpredict
+  labels: { app: dashboard }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: dashboard } }
+  template:
+    metadata: { labels: { app: dashboard } }
+    spec:
+      serviceAccountName: medpredict
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: dashboard
+          image: ghcr.io/medpredict/medpredict-dashboard:latest
+          ports: [{ containerPort: 8501, name: http }]
+          envFrom:
+            - configMapRef: { name: medpredict-config }
+            - secretRef: { name: medpredict-secrets }
+          resources:
+            requests: { cpu: 300m, memory: 1Gi }
+            limits: { cpu: "1500m", memory: 3Gi }
+          readinessProbe: { httpGet: { path: /_stcore/health, port: http }, periodSeconds: 10 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: artifacts, mountPath: /data }]
+      volumes:
+        - { name: artifacts, persistentVolumeClaim: { claimName: medpredict-artifacts } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: dashboard, namespace: medpredict }
+spec:
+  selector: { app: dashboard }
+  sessionAffinity: ClientIP   # Streamlit websockets
+  ports: [{ port: 80, targetPort: http, name: http }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: retrain, namespace: medpredict }
+spec:
+  schedule: "0 2 * * 0"          # weekly retraining; promotion stays a human decision
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: medpredict
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: trainer
+              image: ghcr.io/medpredict/medpredict-api:latest
+              command: ["python", "scripts/train_all.py", "--cv", "5"]
+              envFrom:
+                - configMapRef: { name: medpredict-config }
+                - secretRef: { name: medpredict-secrets }
+              resources: { requests: { cpu: "2", memory: 4Gi }, limits: { cpu: "4", memory: 8Gi } }
+              securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+              volumeMounts: [{ name: artifacts, mountPath: /data }]
+          volumes:
+            - { name: artifacts, persistentVolumeClaim: { claimName: medpredict-artifacts } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: medpredict
+  namespace: medpredict
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 200m
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"   # streaming chat / websockets
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [api.medpredict.example, app.medpredict.example], secretName: medpredict-tls }]
+  rules:
+    - host: api.medpredict.example
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: api, port: { number: 80 } } } }] }
+    - host: app.medpredict.example
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: dashboard, port: { number: 80 } } } }] }
+---
+# Zero-trust networking: deny everything, then allow ingress-controller → api/dashboard and egress to data stores.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny, namespace: medpredict }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-app-traffic, namespace: medpredict }
+spec:
+  podSelector: { matchExpressions: [{ key: app, operator: In, values: [api, dashboard] }] }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } } }]
+  egress:
+    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]          # DNS
+    - ports: [{ port: 5432 }, { port: 6379 }, { port: 6380 }, { port: 5000 }]      # PostgreSQL, Redis, MLflow
+    - ports: [{ port: 443 }]                                                      # LLM API, PubMed, FHIR (restrict via egress gateway)

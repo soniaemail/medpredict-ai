@@ -1,0 +1,183 @@
+{
+  "disease": "hypertension",
+  "label": "Hypertension",
+  "algorithm": "logistic_regression",
+  "features": [
+    "age",
+    "sex",
+    "bmi",
+    "systolic_bp",
+    "diastolic_bp",
+    "heart_rate",
+    "glucose",
+    "hba1c",
+    "cholesterol",
+    "hdl",
+    "ldl",
+    "triglycerides",
+    "creatinine",
+    "egfr",
+    "crp",
+    "smoking",
+    "physical_activity",
+    "alcohol_units_week",
+    "family_history_diabetes",
+    "family_history_cvd",
+    "family_history_cancer"
+  ],
+  "threshold": 0.25,
+  "test_metrics": {
+    "roc_auc": 0.7907295099978028,
+    "pr_auc": 0.519833857988444,
+    "brier": 0.14410929674300768,
+    "sensitivity": 0.6648648648648648,
+    "specificity": 0.7577235772357723,
+    "ppv": 0.4522058823529412,
+    "npv": 0.8825757575757576,
+    "f1": 0.5382932166301969,
+    "threshold": 0.25,
+    "prevalence": 0.23125,
+    "roc_auc_ci": [
+      0.765477938009821,
+      0.8122016304601148
+    ]
+  },
+  "leaderboard": [
+    {
+      "model": "logistic_regression",
+      "label": "Logistic Regression (elastic-net)",
+      "cv_roc_auc": 0.8032535310379139,
+      "cv_roc_auc_sd": 0.005662923817212376,
+      "cv_pr_auc": 0.5449735622588786,
+      "cv_brier": 0.18237169496751404,
+      "fit_seconds": 0.5884560999984387
+    },
+    {
+      "model": "random_forest",
+      "label": "Random Forest",
+      "cv_roc_auc": 0.798954299097509,
+      "cv_roc_auc_sd": 0.004256462131903448,
+      "cv_pr_auc": 0.5305106119660358,
+      "cv_brier": 0.15659098678446345,
+      "fit_seconds": 6.690546599998925
+    },
+    {
+      "model": "torch_mlp",
+      "label": "Deep neural network (PyTorch)",
+      "cv_roc_auc": 0.7961224118279544,
+      "cv_roc_auc_sd": 0.005466091494807348,
+      "cv_pr_auc": 0.5307468999620819,
+      "cv_brier": 0.1934115489323934,
+      "fit_seconds": 2.4617231999982323
+    },
+    {
+      "model": "mlp",
+      "label": "Neural network (MLP)",
+      "cv_roc_auc": 0.7917568857448923,
+      "cv_roc_auc_sd": 0.006343122367312278,
+      "cv_pr_auc": 0.5166857802748881,
+      "cv_brier": 0.14328888621259767,
+      "fit_seconds": 1.487559400000464
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "cv_roc_auc": 0.786727701416222,
+      "cv_roc_auc_sd": 0.0061978542873311485,
+      "cv_pr_auc": 0.5217559044362563,
+      "cv_brier": 0.16744421422481537,
+      "fit_seconds": 1.5420360999996774
+    },
+    {
+      "model": "catboost",
+      "label": "CatBoost",
+      "cv_roc_auc": 0.7842905664295209,
+      "cv_roc_auc_sd": 0.002814896764158594,
+      "cv_pr_auc": 0.5207970659814705,
+      "cv_brier": 0.16719557634835505,
+      "fit_seconds": 5.708148799996707
+    },
+    {
+      "model": "svm",
+      "label": "SVM (RBF kernel)",
+      "cv_roc_auc": 0.7796497715773419,
+      "cv_roc_auc_sd": 0.004584954179520604,
+      "cv_pr_auc": 0.4901803837074632,
+      "cv_brier": 0.14627563483192027,
+      "fit_seconds": 14.383777700000792
+    },
+    {
+      "model": "lightgbm",
+      "label": "LightGBM",
+      "cv_roc_auc": 0.7760982940713458,
+      "cv_roc_auc_sd": 0.008852916130384945,
+      "cv_pr_auc": 0.5048608291594405,
+      "cv_brier": 0.1618095756512957,
+      "fit_seconds": 2.345735599999898
+    }
+  ],
+  "subgroups": [
+    {
+      "attribute": "sex",
+      "group": "female",
+      "n": 830,
+      "roc_auc": 0.7825180482947474,
+      "sensitivity": 0.6650485436893204,
+      "specificity": 0.7564102564102564,
+      "prevalence": 0.24819277108433735
+    },
+    {
+      "attribute": "sex",
+      "group": "male",
+      "n": 770,
+      "roc_auc": 0.8013110762295741,
+      "sensitivity": 0.6646341463414634,
+      "specificity": 0.759075907590759,
+      "prevalence": 0.21298701298701297
+    },
+    {
+      "attribute": "age_band",
+      "group": "40-59",
+      "n": 822,
+      "roc_auc": 0.7738208647639786,
+      "sensitivity": 0.538961038961039,
+      "specificity": 0.8083832335329342,
+      "prevalence": 0.1873479318734793
+    },
+    {
+      "attribute": "age_band",
+      "group": "60-74",
+      "n": 420,
+      "roc_auc": 0.7816650469711695,
+      "sensitivity": 0.8367346938775511,
+      "specificity": 0.575091575091575,
+      "prevalence": 0.35
+    },
+    {
+      "attribute": "age_band",
+      "group": "75+",
+      "n": 99,
+      "roc_auc": 0.7783347863993025,
+      "sensitivity": 0.9459459459459459,
+      "specificity": 0.25806451612903225,
+      "prevalence": 0.37373737373737376
+    },
+    {
+      "attribute": "age_band",
+      "group": "<40",
+      "n": 259,
+      "roc_auc": 0.7047081497797357,
+      "sensitivity": 0.15625,
+      "specificity": 0.9647577092511013,
+      "prevalence": 0.12355212355212356
+    }
+  ],
+  "data_fingerprint": "83886f348c4f7820",
+  "mlflow_run_id": "3bde9ad737964c04ad2055d0511dc8eb",
+  "intended_use": "Clinical decision support for early risk stratification of adults (18+). Not a diagnostic device; must be interpreted by a qualified clinician.",
+  "limitations": "Trained on synthetic data unless retrained on an institutional cohort; requires local validation and recalibration before clinical use.",
+  "name": "hypertension",
+  "version": 1,
+  "created_at": "2026-12-11T12:07:28.217785+00:00",
+  "sha256": "80359e81b8e66528b12a2d2edf8fce231a15c1e144f0995a10fa876659433d83"
+}

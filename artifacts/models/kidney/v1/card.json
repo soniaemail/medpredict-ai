@@ -1,0 +1,183 @@
+{
+  "disease": "kidney",
+  "label": "Chronic kidney disease",
+  "algorithm": "logistic_regression",
+  "features": [
+    "age",
+    "sex",
+    "bmi",
+    "systolic_bp",
+    "diastolic_bp",
+    "heart_rate",
+    "glucose",
+    "hba1c",
+    "cholesterol",
+    "hdl",
+    "ldl",
+    "triglycerides",
+    "creatinine",
+    "egfr",
+    "crp",
+    "smoking",
+    "physical_activity",
+    "alcohol_units_week",
+    "family_history_diabetes",
+    "family_history_cvd",
+    "family_history_cancer"
+  ],
+  "threshold": 0.08333333333333333,
+  "test_metrics": {
+    "roc_auc": 0.8640433898305084,
+    "pr_auc": 0.3559340453213722,
+    "brier": 0.058567712996569356,
+    "sensitivity": 0.864,
+    "specificity": 0.7267796610169491,
+    "ppv": 0.21135029354207435,
+    "npv": 0.9843893480257117,
+    "f1": 0.33962264150943394,
+    "threshold": 0.08333333333333333,
+    "prevalence": 0.078125,
+    "roc_auc_ci": [
+      0.8301003467471487,
+      0.8957974910017974
+    ]
+  },
+  "leaderboard": [
+    {
+      "model": "logistic_regression",
+      "label": "Logistic Regression (elastic-net)",
+      "cv_roc_auc": 0.8217992659302703,
+      "cv_roc_auc_sd": 0.004988602632078334,
+      "cv_pr_auc": 0.3150553079422711,
+      "cv_brier": 0.17139600973534344,
+      "fit_seconds": 1.7558348999991722
+    },
+    {
+      "model": "torch_mlp",
+      "label": "Deep neural network (PyTorch)",
+      "cv_roc_auc": 0.8157637768646201,
+      "cv_roc_auc_sd": 0.00853144514086169,
+      "cv_pr_auc": 0.29376898430152715,
+      "cv_brier": 0.19256256024042764,
+      "fit_seconds": 2.937891599998693
+    },
+    {
+      "model": "random_forest",
+      "label": "Random Forest",
+      "cv_roc_auc": 0.805906482234735,
+      "cv_roc_auc_sd": 0.009439035758518167,
+      "cv_pr_auc": 0.2667729352532216,
+      "cv_brier": 0.08650954970072856,
+      "fit_seconds": 6.545157799999288
+    },
+    {
+      "model": "xgboost",
+      "label": "XGBoost",
+      "cv_roc_auc": 0.7863004187761153,
+      "cv_roc_auc_sd": 0.015280057425954612,
+      "cv_pr_auc": 0.25319046504736337,
+      "cv_brier": 0.09453669935464859,
+      "fit_seconds": 1.8237994000010076
+    },
+    {
+      "model": "svm",
+      "label": "SVM (RBF kernel)",
+      "cv_roc_auc": 0.7835874569670768,
+      "cv_roc_auc_sd": 0.010603546782519969,
+      "cv_pr_auc": 0.25875949124986425,
+      "cv_brier": 0.0648884314352149,
+      "fit_seconds": 12.323190499999328
+    },
+    {
+      "model": "lightgbm",
+      "label": "LightGBM",
+      "cv_roc_auc": 0.7796260258247211,
+      "cv_roc_auc_sd": 0.01776779464444266,
+      "cv_pr_auc": 0.25122390211896733,
+      "cv_brier": 0.0743391973781414,
+      "fit_seconds": 2.615209399999003
+    },
+    {
+      "model": "catboost",
+      "label": "CatBoost",
+      "cv_roc_auc": 0.7729360865277647,
+      "cv_roc_auc_sd": 0.006932863707517165,
+      "cv_pr_auc": 0.23869378868526217,
+      "cv_brier": 0.09017459690992437,
+      "fit_seconds": 5.537237099997583
+    },
+    {
+      "model": "mlp",
+      "label": "Neural network (MLP)",
+      "cv_roc_auc": 0.5632096048096485,
+      "cv_roc_auc_sd": 0.16149541398370018,
+      "cv_pr_auc": 0.1314349434568969,
+      "cv_brier": 0.07836588526531779,
+      "fit_seconds": 1.1873457999972743
+    }
+  ],
+  "subgroups": [
+    {
+      "attribute": "sex",
+      "group": "female",
+      "n": 802,
+      "roc_auc": 0.8750138271277184,
+      "sensitivity": 0.8524590163934426,
+      "specificity": 0.728744939271255,
+      "prevalence": 0.07605985037406483
+    },
+    {
+      "attribute": "sex",
+      "group": "male",
+      "n": 798,
+      "roc_auc": 0.8534038658038148,
+      "sensitivity": 0.875,
+      "specificity": 0.7247956403269755,
+      "prevalence": 0.08020050125313283
+    },
+    {
+      "attribute": "age_band",
+      "group": "40-59",
+      "n": 798,
+      "roc_auc": 0.8211080287206266,
+      "sensitivity": 0.71875,
+      "specificity": 0.8002610966057441,
+      "prevalence": 0.040100250626566414
+    },
+    {
+      "attribute": "age_band",
+      "group": "60-74",
+      "n": 415,
+      "roc_auc": 0.8233603786342123,
+      "sensitivity": 0.9310344827586207,
+      "specificity": 0.5014005602240896,
+      "prevalence": 0.13975903614457832
+    },
+    {
+      "attribute": "age_band",
+      "group": "75+",
+      "n": 111,
+      "roc_auc": 0.7236946202531646,
+      "sensitivity": 0.9375,
+      "specificity": 0.20253164556962025,
+      "prevalence": 0.2882882882882883
+    },
+    {
+      "attribute": "age_band",
+      "group": "<40",
+      "n": 276,
+      "roc_auc": 0.49877899877899873,
+      "sensitivity": 0.3333333333333333,
+      "specificity": 0.967032967032967,
+      "prevalence": 0.010869565217391304
+    }
+  ],
+  "data_fingerprint": "83886f348c4f7820",
+  "mlflow_run_id": "79c781e4efac48a2a9bb6e2e7e7faef6",
+  "intended_use": "Clinical decision support for early risk stratification of adults (18+). Not a diagnostic device; must be interpreted by a qualified clinician.",
+  "limitations": "Trained on synthetic data unless retrained on an institutional cohort; requires local validation and recalibration before clinical use.",
+  "name": "kidney",
+  "version": 1,
+  "created_at": "2026-12-11T12:06:50.354905+00:00",
+  "sha256": "236524b2fe075b761bf925a5e5af5d9044a242a68b5edcdf9a57748550564315"
+}

@@ -1,0 +1,17 @@
+# AWS: EKS + RDS for PostgreSQL (encrypted, Multi-AZ) + ElastiCache Redis (TLS)
+#      + EFS (RWX) + Secrets Manager (via External Secrets / IRSA) + ECR/GHCR
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../base]
+images:
+  - { name: ghcr.io/medpredict/medpredict-api, newTag: latest }
+  - { name: ghcr.io/medpredict/medpredict-dashboard, newTag: latest }
+patches:
+  - target: { kind: PersistentVolumeClaim, name: medpredict-artifacts }
+    patch: |-
+      - { op: replace, path: /spec/storageClassName, value: efs-sc }
+  - target: { kind: ServiceAccount, name: medpredict }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value: { eks.amazonaws.com/role-arn: "arn:aws:iam::<ACCOUNT_ID>:role/medpredict" }

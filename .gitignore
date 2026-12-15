@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Runtime artefacts are ignored, except the pre-trained demo models and the PubMed index
+# so the hosted dashboard starts instantly.
+artifacts/*
+!artifacts/models/
+!artifacts/rag/
+mlruns/
+*.db
+.env
+*.parquet
+!tests/fixtures/*.parquet
+.DS_Store
